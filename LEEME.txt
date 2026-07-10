@@ -1,0 +1,19 @@
+MI LEGADO — Versión 1.0
+========================
+
+REQUISITOS:
+- Windows 10 o superior
+- Cuenta de Google (para Google Drive)
+- Conexión a internet para el gemelo digital
+
+CÓMO USAR:
+1. Haz doble clic en "arrancar.bat"
+2. La primera vez te pedirá autorizar acceso a Google Drive
+3. Crea tu primera API key en console.anthropic.com
+4. ¡Comienza a guardar tus recuerdos!
+
+SOPORTE:
+Si tienes preguntas escríbeme a: support@essenz.ai
+
+Con amor,
+David

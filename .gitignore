@@ -1,0 +1,26 @@
+# Entorno virtual — nunca se sube
+venv/
+
+# Archivos compilados
+dist/
+build/
+*.spec.bak
+
+# Archivos secretos — NUNCA subir
+.env
+credentials.json
+token.json
+licencia.json
+config_local.json
+
+# Audios locales
+audios_locales/
+
+# Cache de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

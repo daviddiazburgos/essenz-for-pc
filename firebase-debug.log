@@ -1,0 +1,13 @@
+[debug] [2026-07-07T04:31:16.779Z] ----------------------------------------------------------------------
+[debug] [2026-07-07T04:31:16.787Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Elite 440\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js login --reauth
+[debug] [2026-07-07T04:31:16.788Z] CLI Version:   15.17.0
+[debug] [2026-07-07T04:31:16.788Z] Platform:      win32
+[debug] [2026-07-07T04:31:16.789Z] Node Version:  v24.11.0
+[debug] [2026-07-07T04:31:16.789Z] Time:          Mon Jul 06 2026 23:31:16 GMT-0500 (hora estándar de Colombia)
+[debug] [2026-07-07T04:31:16.789Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+[info] Visit this URL on this device to log in:
+[info] https://accounts.google.com/o/oauth2/auth?client_id=563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com&scope=email%20openid%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloudplatformprojects.readonly%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Ffirebase%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform&response_type=code&state=435320712&redirect_uri=http%3A%2F%2Flocalhost%3A9005
+[info] 
+[info] Waiting for authentication...

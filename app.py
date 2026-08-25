@@ -36,16 +36,26 @@ FILETYPES_AUDIOS = [
 
 
 PREGUNTAS_GUIA = [
+    # Maternidad y Dulce Espera
+    "¿Cómo nos enteramos de tu llegada y qué sentí en ese primer instante?",
+    "¿Qué canciones o sonidos te poníamos en la pancita cuando estabas en el vientre?",
+    "¿Por qué elegimos tu nombre y qué significa para nuestra familia?",
+    "¿Qué deseos y consejos tengo para ti cuando cumplas la mayoría de edad?",
+    "¿Quién era yo y cómo era el mundo justo antes de que nacieras?",
+    # Raíces, Infancia y Juventud
     "¿Quiénes están en esta foto y qué relación tenías con ellos?",
-    "¿Qué música o sonidos recuerdas de ese momento?",
+    "¿Cómo era la casa donde creciste y qué recuerdas de tus tardes de juego?",
+    "¿Cuál fue tu primer trabajo y qué hiciste con tu primer sueldo?",
+    "¿Cómo conociste al amor de tu vida y cómo fueron sus primeras salidas?",
+    "¿Cuál ha sido el viaje o aventura que más te marcó en la vida?",
+    # Sabiduría y Reflexiones
+    "¿Qué música o sonidos recuerdas con más cariño de esa época?",
     "¿Qué fue lo que más te sorprendió ese día?",
-    "Si pudieras volver a ese segundo exacto, ¿qué extrañarías más?",
-    "¿Qué edad tenías y cómo era tu vida en esa época?",
-    "¿Hubo algo gracioso o inesperado que pasó ese día?",
-    "¿Por qué decidiste guardar este recuerdo en especial?",
+    "Si pudieras volver a ese segundo exacto, ¿qué revivirías con más emoción?",
+    "¿Cuál ha sido la lección más valiosa que la vida te ha enseñado hasta hoy?",
+    "¿Qué consejo le darías a tus hijos o nietos para cuando tengan un día difícil?",
     "¿Qué le dirías hoy a la persona que eras en ese momento?",
-    "¿Cómo te sentías justo antes de que pasara esto?",
-    "¿Qué cambió en tu vida después de este momento?",
+    "¿Qué cambió para siempre en tu vida después de este momento?",
 ]
 
 # Paleta de colores Essenz (Marca e identidad visual)

@@ -14,6 +14,27 @@ from audio_manager import AudioManager
 from tkinter import filedialog
 from activacion import GestorActivacion
 
+try:
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+    print("  ✓ pillow_heif registrado exitosamente para imágenes HEIC/HEIF")
+except Exception as e:
+    print(f"  ⚠️ pillow_heif no disponible: {e}")
+
+FILETYPES_IMAGENES = [
+    ("Imágenes (JPG, PNG, HEIC, WEBP, TIFF, AVIF, BMP, GIF)", "*.jpg *.jpeg *.png *.gif *.bmp *.webp *.heic *.heif *.avif *.tiff *.tif *.ico *.ppm *.pgm *.svg"),
+    ("Todos los archivos", "*.*")
+]
+FILETYPES_VIDEOS = [
+    ("Videos (MP4, MOV, AVI, MKV, WEBM, 3GP, FLV, WMV)", "*.mp4 *.mov *.avi *.mkv *.webm *.m4v *.3gp *.flv *.wmv"),
+    ("Todos los archivos", "*.*")
+]
+FILETYPES_AUDIOS = [
+    ("Audios (MP3, M4A, WAV, AAC, FLAC, OGG, WMA, OPUS)", "*.wav *.mp3 *.m4a *.aac *.flac *.ogg *.wma *.opus"),
+    ("Todos los archivos", "*.*")
+]
+
+
 PREGUNTAS_GUIA = [
     "¿Quiénes están en esta foto y qué relación tenías con ellos?",
     "¿Qué música o sonidos recuerdas de ese momento?",
@@ -260,11 +281,11 @@ class MiLegadoApp(ctk.CTk):
         campos.grid_columnconfigure(0, weight=1)
         campos.grid_columnconfigure(1, weight=1)
 
-        # Fotos
+        # Fotos y Videos
         fotos_frame = ctk.CTkFrame(frame, fg_color=COLOR_SIDEBAR)
         fotos_frame.pack(fill="x", pady=(0,12))
 
-        ctk.CTkLabel(fotos_frame, text="📷  Fotos",
+        ctk.CTkLabel(fotos_frame, text="🖼️ / 🎬  Fotos y Videos",
                      font=ctk.CTkFont(size=13, weight="bold"), text_color=COLOR_TEXTO_MARRON).pack(anchor="w", padx=12, pady=(12,4))
 
         self.fotos_strip = ctk.CTkFrame(fotos_frame, fg_color="transparent", height=90)
@@ -276,21 +297,42 @@ class MiLegadoApp(ctk.CTk):
 
         ctk.CTkButton(
             botones_fotos,
-            text="📷  Seleccionar fotos de mi PC",
+            text="📷 Seleccionar fotos (HEIC, JPG, PNG...)",
             width=220, height=32,
             fg_color="transparent", border_width=1,
             text_color=COLOR_TEXTO_MARRON,
             border_color=COLOR_SIDEBAR_SELECTED,
             hover_color=COLOR_SIDEBAR_SELECTED,
             command=self._seleccionar_fotos
+        ).pack(side="left", padx=(0,6))
+
+        ctk.CTkButton(
+            botones_fotos,
+            text="🎬 Seleccionar videos (MP4, MOV...)",
+            width=210, height=32,
+            fg_color="transparent", border_width=1,
+            text_color=COLOR_TEXTO_MARRON,
+            border_color=COLOR_SIDEBAR_SELECTED,
+            hover_color=COLOR_SIDEBAR_SELECTED,
+            command=self._seleccionar_videos
         ).pack(side="left")
 
-        # Sección de audio con pregunta guía
+        # Sección de audio con pregunta guía e instrucciones claras
         audio_frame = ctk.CTkFrame(frame, fg_color=COLOR_SIDEBAR)
         audio_frame.pack(fill="x", pady=(0, 12))
 
-        ctk.CTkLabel(audio_frame, text="🎙️  Audio",
-                     font=ctk.CTkFont(size=13, weight="bold"), text_color=COLOR_TEXTO_MARRON).pack(anchor="w", padx=12, pady=(12,4))
+        ctk.CTkLabel(audio_frame, text="🎙️  Audio y Voz",
+                     font=ctk.CTkFont(size=13, weight="bold"), text_color=COLOR_TEXTO_MARRON).pack(anchor="w", padx=12, pady=(12,2))
+
+        lbl_guia_audio = ctk.CTkLabel(
+            audio_frame,
+            text="💡 Instrucción: Presiona ⏺ Grabar para hablar o 📁 Seleccionar audio de PC (.mp3, .m4a, .wav). Al presionar ⏹ Detener o adjuntar el archivo, la transcripción se iniciará automáticamente en tiempo real.",
+            font=ctk.CTkFont(size=11, slant="italic"),
+            text_color="gray30",
+            wraplength=640,
+            justify="left"
+        )
+        lbl_guia_audio.pack(anchor="w", padx=12, pady=(0, 8))
 
         # Caja de la pregunta guía
         self.guia_frame = ctk.CTkFrame(audio_frame, fg_color=COLOR_CREMA, border_width=1, border_color=COLOR_SIDEBAR_SELECTED)
@@ -326,10 +368,20 @@ class MiLegadoApp(ctk.CTk):
         self.btn_grabar = ctk.CTkButton(
             botones_audio, text="⏺  Grabar",
             fg_color="#e53935", hover_color="#c62828",
-            width=120, height=36,
+            width=110, height=36,
             command=self._toggle_grabacion
         )
-        self.btn_grabar.pack(side="left", padx=(0,10))
+        self.btn_grabar.pack(side="left", padx=(0,8))
+
+        ctk.CTkButton(
+            botones_audio, text="📁  Seleccionar audio",
+            fg_color="transparent", border_width=1,
+            text_color=COLOR_TEXTO_MARRON,
+            border_color=COLOR_SIDEBAR_SELECTED,
+            hover_color=COLOR_SIDEBAR_SELECTED,
+            width=160, height=36,
+            command=self._seleccionar_audio_archivo
+        ).pack(side="left", padx=(0,10))
 
         self.lbl_timer = ctk.CTkLabel(
             botones_audio, text="0:00",
@@ -338,10 +390,11 @@ class MiLegadoApp(ctk.CTk):
         self.lbl_timer.pack(side="left", padx=(0,10))
 
         self.lbl_audio_estado = ctk.CTkLabel(
-            botones_audio, text="Listo para grabar",
+            botones_audio, text="Listo para grabar o cargar",
             font=ctk.CTkFont(size=11), text_color=COLOR_TEXTO_MARRON
         )
         self.lbl_audio_estado.pack(side="left")
+
 
         # Texto libre
         ctk.CTkLabel(frame, text="O escribe aquí (opcional)",
@@ -622,34 +675,84 @@ class MiLegadoApp(ctk.CTk):
             except Exception:
                 pass
 
-    # ─── FOTOS ──────────────────────────────────────────────────
+    # ─── FOTOS Y VIDEOS ─────────────────────────────────────────
 
     def _seleccionar_fotos(self):
-        """Abre el explorador para seleccionar fotos (antes de guardar el recuerdo)."""
+        """Abre el explorador para seleccionar fotos (incluyendo HEIC, PNG, WEBP, JPG, etc.)."""
         rutas = filedialog.askopenfilenames(
             title="Selecciona fotos",
-            filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.gif *.bmp *.webp")]
+            filetypes=FILETYPES_IMAGENES
         )
         if not rutas:
             return
 
-        self._fotos_pendientes = list(rutas)
+        for r in rutas:
+            if r not in self._fotos_pendientes:
+                self._fotos_pendientes.append(r)
 
-        # Limpia la tira anterior
+        self._actualizar_tira_multimedia()
+
+    def _seleccionar_videos(self):
+        """Abre el explorador para seleccionar videos (MP4, MOV, AVI, MKV, etc.)."""
+        rutas = filedialog.askopenfilenames(
+            title="Selecciona videos",
+            filetypes=FILETYPES_VIDEOS
+        )
+        if not rutas:
+            return
+
+        for r in rutas:
+            if r not in self._fotos_pendientes:
+                self._fotos_pendientes.append(r)
+
+        self._actualizar_tira_multimedia()
+
+    def _actualizar_tira_multimedia(self):
+        """Limpia y reconstruye las miniaturas locales o de Drive."""
         for w in self.fotos_strip.winfo_children():
             w.destroy()
 
-        # Muestra miniaturas locales
-        for ruta in self._fotos_pendientes[:5]:
+        for item in self._fotos_pendientes[:6]:
             try:
-                img = Image.open(ruta)
-                img.thumbnail((80, 80))
-                ctk_img = ctk.CTkImage(light_image=img, size=(80, 80))
-                lbl = ctk.CTkLabel(self.fotos_strip, image=ctk_img, text="")
-                lbl.pack(side="left", padx=(0,6))
-                self._foto_labels.append(ctk_img)
-            except Exception:
-                pass
+                if isinstance(item, dict) and item.get('tipo') == 'drive':
+                    url = f"https://drive.google.com/uc?id={item['file_id']}"
+                    threading.Thread(
+                        target=self._cargar_thumb_url,
+                        args=(url,),
+                        daemon=True
+                    ).start()
+                else:
+                    ctk_img = self._crear_thumbnail_media(str(item))
+                    lbl = ctk.CTkLabel(self.fotos_strip, image=ctk_img, text="")
+                    lbl.pack(side="left", padx=(0, 6))
+                    self._foto_labels.append(ctk_img)
+            except Exception as e:
+                print(f"Error mostrando miniatura {item}: {e}")
+
+    def _crear_thumbnail_media(self, ruta):
+        """Crea un CTkImage de 80x80 para cualquier formato de imagen (HEIC, JPG, WEBP) o video."""
+        ext = os.path.splitext(ruta)[1].lower()
+        ext_video = {'.mp4', '.mov', '.avi', '.mkv', '.webm', '.m4v', '.3gp', '.flv', '.wmv'}
+
+        if ext in ext_video:
+            try:
+                import cv2
+                cap = cv2.VideoCapture(ruta)
+                ret, frame = cap.read()
+                cap.release()
+                if ret and frame is not None:
+                    frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                    img = Image.fromarray(frame_rgb)
+                    img.thumbnail((80, 80))
+                    return ctk.CTkImage(light_image=img, size=(80, 80))
+            except Exception as e:
+                print(f"Error generando thumbnail de video ({ruta}): {e}")
+            img = Image.new('RGB', (80, 80), color='#3A2E2B')
+            return ctk.CTkImage(light_image=img, size=(80, 80))
+        else:
+            img = Image.open(ruta)
+            img.thumbnail((80, 80))
+            return ctk.CTkImage(light_image=img, size=(80, 80))
 
     def _seleccionar_fotos_drive(self):
         """Abre el selector de fotos de Drive (sin copiar nada)."""
@@ -657,16 +760,13 @@ class MiLegadoApp(ctk.CTk):
             return
 
         def _on_seleccion(fotos_seleccionadas):
-            # fotos_seleccionadas: lista de {file_id, nombre}
             for foto in fotos_seleccionadas:
-                # Agrega a pendientes con marca de origen Drive
                 self._fotos_pendientes.append({
                     'tipo': 'drive',
                     'file_id': foto['file_id'],
                     'nombre': foto['nombre']
                 })
 
-            # Muestra miniaturas en la tira
             for foto in fotos_seleccionadas:
                 url = f"https://drive.google.com/uc?id={foto['file_id']}"
                 threading.Thread(
@@ -676,14 +776,14 @@ class MiLegadoApp(ctk.CTk):
                 ).start()
 
             self.lbl_guardar_estado.configure(
-                text=f"{len(self._fotos_pendientes)} foto(s) de Drive seleccionadas",
+                text=f"{len(self._fotos_pendientes)} elemento(s) de Drive seleccionados",
                 text_color="gray"
             )
 
         SelectorDrive(self, self.dm, _on_seleccion)
 
     def _cargar_thumb_url(self, url):
-        """Carga una miniatura desde URL y la agrega a la tira de fotos."""
+        """Carga una miniatura desde URL y la agrega a la tira."""
         try:
             import urllib.request, io
             from PIL import Image
@@ -700,12 +800,12 @@ class MiLegadoApp(ctk.CTk):
             self.after(0, _mostrar)
         except Exception:
             pass
-    
+
     def _agregar_fotos_a_momento(self, momento):
-        """Agrega fotos a un momento ya guardado."""
+        """Agrega fotos o videos a un momento ya guardado."""
         rutas = filedialog.askopenfilenames(
-            title=f"Fotos para: {momento.get('titulo','')}",
-            filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.gif *.bmp *.webp")]
+            title=f"Archivos para: {momento.get('titulo','')}",
+            filetypes=FILETYPES_IMAGENES + FILETYPES_VIDEOS
         )
         if not rutas:
             return
@@ -716,13 +816,13 @@ class MiLegadoApp(ctk.CTk):
                     file_id, url = self.dm.subir_foto(ruta, momento['id'])
                     self.dm.vincular_foto_a_momento(momento['id'], file_id, url)
                 except Exception as e:
-                    print(f"Error subiendo foto: {e}")
+                    print(f"Error subiendo archivo: {e}")
             self.after(0, self._cargar_recuerdos)
             self.after(0, self._actualizar_stats)
 
         threading.Thread(target=_subir, daemon=True).start()
 
-    # ─── GRABACIÓN ──────────────────────────────────────────────
+    # ─── GRABACIÓN Y AUDIO ──────────────────────────────────────
 
     def _nueva_pregunta_guia(self):
         """Muestra una pregunta aleatoria para inspirar al usuario."""
@@ -733,15 +833,52 @@ class MiLegadoApp(ctk.CTk):
             text_color=("gray10", "gray90")
         )
 
-    def _nueva_pregunta_guia(self):
-        """Muestra una pregunta aleatoria para inspirar al usuario."""
-        import random
-        pregunta = random.choice(PREGUNTAS_GUIA)
-        self.lbl_pregunta_guia.configure(
-            text=f"💭  {pregunta}",
-            text_color=("gray10", "gray90")
+    def _seleccionar_audio_archivo(self):
+        """Abre el explorador para seleccionar un archivo de audio local."""
+        ruta = filedialog.askopenfilename(
+            title="Selecciona un archivo de audio",
+            filetypes=FILETYPES_AUDIOS
         )
-    
+        if not ruta:
+            return
+
+        self._ruta_audio = ruta
+        nombre = os.path.basename(ruta)
+        self.lbl_audio_estado.configure(
+            text=f"Audio cargado: {nombre[:18]}... ✓",
+            text_color="#C05C46"
+        )
+        self._iniciar_transcripcion_automatica(ruta)
+
+    def _iniciar_transcripcion_automatica(self, ruta_audio):
+        """Inicia la transcripción en segundo plano y actualiza el cuadro de texto directamente."""
+        if not ruta_audio or not os.path.exists(ruta_audio):
+            return
+
+        self.lbl_audio_estado.configure(text="⏳ Transcribiendo audio con IA...", text_color="#D1A153")
+
+        def _transcribir():
+            try:
+                texto = self.am.transcribir(ruta_audio)
+                def _actualizar():
+                    if texto:
+                        texto_existente = self.txt_libre.get("1.0", "end").strip()
+                        if texto not in texto_existente:
+                            if texto_existente:
+                                self.txt_libre.insert("end", f"\n\n[Transcripción de audio]:\n{texto}")
+                            else:
+                                self.txt_libre.insert("1.0", texto)
+                        self.lbl_audio_estado.configure(text="✅ Transcrito automáticamente", text_color="green")
+                    else:
+                        self.lbl_audio_estado.configure(text="⚠️ Audio procesado (sin voz clara)", text_color="gray")
+                self.after(0, _actualizar)
+            except Exception as e:
+                print(f"Error en transcripción automática: {e}")
+                self.after(0, lambda: self.lbl_audio_estado.configure(
+                    text="❌ Error transcribiendo audio", text_color="red"))
+
+        threading.Thread(target=_transcribir, daemon=True).start()
+
     def _toggle_grabacion(self):
         if not self.grabando:
             self.grabando = True
@@ -758,6 +895,8 @@ class MiLegadoApp(ctk.CTk):
             carpeta = os.path.join("audios_locales", timestamp[:4])
             self._ruta_audio = os.path.join(carpeta, f"mom_{timestamp}.wav")
             self.am.detener_grabacion(self._ruta_audio)
+            # Iniciar transcripción automática de inmediato
+            self._iniciar_transcripcion_automatica(self._ruta_audio)
 
     def _tick_timer(self, s):
         if self.grabando:
@@ -770,10 +909,15 @@ class MiLegadoApp(ctk.CTk):
     # ─── GUARDAR RECUERDO ───────────────────────────────────────
 
     def _guardar_recuerdo(self):
+        # Auto-detiene la grabación activa si el usuario pulsa Guardar sin presionar Detener
+        if self.grabando:
+            self._toggle_grabacion()
+
         titulo = self.entry_titulo.get().strip()
         fecha  = self.entry_fecha.get().strip()
         lugar  = self.entry_lugar.get().strip()
         texto  = self.txt_libre.get("1.0", "end").strip()
+
 
         if not titulo:
             self.lbl_guardar_estado.configure(
